@@ -8,6 +8,7 @@ from multiprocessing import Pool, cpu_count
 from pathlib import Path
 from datetime import datetime
 import random
+import time
 import os
 
 rootDir = os.getcwd()
@@ -23,7 +24,6 @@ RESULTS_DIR = Path("results")
 RESULTS_DIR.mkdir(exist_ok=True)
  
 task1_parameters = {
-    "task":            [1],
     "bench":           ["LI_1", "VORTEX_2"],
     "-bpred":          ["bimod"],
     "-issue:inorder":  [False, True],          
@@ -41,7 +41,6 @@ task1_parameters = {
 }
 
 task2_parameters = {
-    "task":            [2],
     "bench":           ["LI_1", "VORTEX_2"],
     "-bpred":          ["bimod"],
     "-issue:inorder":  [False],
@@ -50,7 +49,7 @@ task2_parameters = {
     "-issue:width":    [4],
     "-commit:width":   [4],
     "-ruu:size":       [8, 16, 32, 64],        
-    "-lsq:size":       [8],
+    "-lsq:size":       [8, 16],
     "-res:ialu":       [4],
     "-res:imult":      [1],
     "-res:fpalu":      [2],
@@ -59,7 +58,6 @@ task2_parameters = {
 }
 
 task3_parameters = {
-    "task":            [3],
     "bench":           ["LI_1", "VORTEX_2"],
     "-bpred":          ["nottaken", "taken", "bimod", "perfect"],  
     "-issue:inorder":  [False],
@@ -77,21 +75,20 @@ task3_parameters = {
 }
 
 task4_parameters = {
-    "task":            [4],
     "bench":           ["LI_1" , "VORTEX_2"],
     "-bpred":          ["bimod"],
     "-issue:inorder":  [False],
     "-fetch:ifqsize":  [4, 8, 16],
-    "-decode:width":   [4, 8],
-    "-issue:width":    [4, 8],
-    "-commit:width":   [4, 8],
+    "-decode:width":   [2, 4, 8],
+    "-issue:width":    [2, 4, 8],  
+    "-commit:width":   [2, 4, 8],  
     "-ruu:size":       [16, 32, 64],
     "-lsq:size":       [8, 16, 32],
     "-res:ialu":       [4, 8],         
     "-res:imult":      [1],
     "-res:fpalu":      [2, 4],         
     "-res:fpmult":     [1, 2],
-    "-res:memport":    [2, 4], 
+    "-res:memport":    [1, 2, 4], 
 }
  
 parameters = {
@@ -133,6 +130,21 @@ def is_valid(p: dict) -> bool:
  
     return True
  
+def deduplicate_configs(configs):
+    unique = []
+    seen = set()
+
+    for p, bench in configs:
+        key = (
+            bench,
+            tuple(sorted(p.items()))
+        )
+
+        if key not in seen:
+            seen.add(key)
+            unique.append((p, bench))
+
+    return unique
  
 def build_cmd(p: dict, bench: str) -> str:
     cmd = [SIM]
@@ -215,9 +227,15 @@ def run_one(args) -> dict | None:
     }
     return None
  
-    
+def format_time(seconds):
+    hours = seconds // 3600
+    minutes = (seconds % 3600) // 60
+    secs = seconds % 60
+
+    return f"{hours}h {minutes}m {secs}s"
 
 def main():
+    start = time.time()
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry_run", action="store_true", help="Count combos and print first 5 commands")
     parser.add_argument("--run", action="store_true", help="Run the executiion of the comands")
@@ -268,6 +286,8 @@ def main():
             valid_combos.append((p, bench))
         total_combos += 1
  
+    valid_combos = deduplicate_configs(valid_combos)
+ 
     valid = len(valid_combos)
 
     print(f"\n{'══════════════════════════════════════════════════════════════════════════════'}")
@@ -311,7 +331,13 @@ def main():
 
                     writer.writerow(row)
 
- 
- 
+    end = time.time()
+
+    elapsed = end - start
+    
+    print(f"\n-------------------------------------------------")
+    print(f"Total elapsed time: {format_time(elapsed)}")
+    print(f"\n-------------------------------------------------")
+
 if __name__ == "__main__":
     main()
