@@ -4,16 +4,16 @@ import csv
 import sys
 import argparse
 from itertools import product
-from multiprocessing import Pool, cpu_count
+from multiprocessing import Pool, cpu_count, set_start_method
 from pathlib import Path
 from datetime import datetime
 import random
 import time
 import os
 
-rootDir = os.getcwd()
-simulatorDir = rootDir + "/simplesim-3.0/"
-os.chdir( simulatorDir )
+rootDir = os.path.dirname(os.path.abspath(__file__))  # more robust than os.getcwd()
+simulatorDir = os.path.join(rootDir, "simplesim-3.0")
+
 
 BENCHMARKS = {
     "LI_1": "./li.ss ./li.lsp",
@@ -62,14 +62,14 @@ task2_parameters = {
 task3_parameters = {
     "task":            [3],
     "bench":           ["LI_1", "VORTEX_2"],
-    "-bpred":          ["nottaken", "taken", "bimod", "perfect"],  
+    "-bpred":          ["nottaken", "taken", "bimod", "perfect"],
     "-issue:inorder":  [False],
-    "-fetch:ifqsize":  [4],                    
+    "-fetch:ifqsize":  [4, 8, 16, 32],        # ← added
     "-decode:width":   [4],
     "-issue:width":    [4],
     "-commit:width":   [4],
-    "-ruu:size":       [16],
-    "-lsq:size":       [8],
+    "-ruu:size":       [8, 16, 32, 64, 128],  # ← added
+    "-lsq:size":       [4, 8, 16, 32],        # ← added
     "-res:ialu":       [4],
     "-res:imult":      [1],
     "-res:fpalu":      [2],
@@ -176,7 +176,7 @@ def run_one(args) -> dict | None:
         cmd,
         capture_output=True,
         text=True,     
-        cwd=os.getcwd(),
+        cwd=simulatorDir,
         shell=True
     )
     out = res.stdout + res.stderr
@@ -239,6 +239,7 @@ def format_time(seconds):
     return f"{hours}h {minutes}m {secs}s"
 
 def main():
+    os.chdir( simulatorDir )
     start = time.time()
     parser = argparse.ArgumentParser()
     parser.add_argument("--dry_run", action="store_true", help="Count combos and print first 5 commands")
@@ -292,6 +293,17 @@ def main():
  
     valid = len(valid_combos)
 
+    with open("../results/valid_combos.csv", "w", newline="") as f:
+        writer = None
+        for p, bench in valid_combos:
+            row = {"bench": bench, **p}
+            if writer is None:
+                writer = csv.DictWriter(f, fieldnames=row.keys())
+                writer.writeheader()
+
+            writer.writerow(row)
+
+
     print(f"\n{'══════════════════════════════════════════════════════════════════════════════'}")
     print(f"  Raw combinations (no filter)      : {total_combos:,}")
     print(f"  Valid after constraint filter     : {valid:,}")
@@ -342,4 +354,5 @@ def main():
     print(f"\n-------------------------------------------------")
 
 if __name__ == "__main__":
+    set_start_method("fork")
     main()
