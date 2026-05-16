@@ -24,6 +24,7 @@ RESULTS_DIR = Path("results")
 RESULTS_DIR.mkdir(exist_ok=True)
  
 task1_parameters = {
+    "task":            [1],
     "bench":           ["LI_1", "VORTEX_2"],
     "-bpred":          ["bimod"],
     "-issue:inorder":  [False, True],          
@@ -41,6 +42,7 @@ task1_parameters = {
 }
 
 task2_parameters = {
+    "task":            [2],
     "bench":           ["LI_1", "VORTEX_2"],
     "-bpred":          ["bimod"],
     "-issue:inorder":  [False],
@@ -58,6 +60,7 @@ task2_parameters = {
 }
 
 task3_parameters = {
+    "task":            [3],
     "bench":           ["LI_1", "VORTEX_2"],
     "-bpred":          ["nottaken", "taken", "bimod", "perfect"],  
     "-issue:inorder":  [False],
@@ -75,6 +78,7 @@ task3_parameters = {
 }
 
 task4_parameters = {
+    "task":            [4],
     "bench":           ["LI_1" , "VORTEX_2"],
     "-bpred":          ["bimod"],
     "-issue:inorder":  [False],
@@ -285,8 +289,6 @@ def main():
         if is_valid(p):
             valid_combos.append((p, bench))
         total_combos += 1
- 
-    valid_combos = deduplicate_configs(valid_combos)
  
     valid = len(valid_combos)
 
