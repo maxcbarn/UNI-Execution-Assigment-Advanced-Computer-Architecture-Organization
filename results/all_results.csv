@@ -1,0 +1,5 @@
+bench,task,-bpred,-issue:inorder,-fetch:ifqsize,-decode:width,-issue:width,-commit:width,-ruu:size,-lsq:size,-res:ialu,-res:imult,-res:fpalu,-res:fpmult,-res:memport,cycles,ipc,cpi,exec_bw,bpred_acc,bpred_dir_rate,il1_miss_rate,dl1_miss_rate,ul2_miss_rate,ifq_occ,ruu_occ,lsq_occ,ifq_full,ruu_full,lsq_full
+VORTEX_2,1,bimod,True,1,1,1,1,16,8,4,1,2,1,2,134903786,0.4828,2.0712,0.4844,0.9628,0.9718,0.0681,0.0261,0.0473,0.764,1.7249,1.003,0.764,0.0,0.0
+VORTEX_2,1,bimod,False,1,1,1,1,16,8,4,1,2,1,2,119020489,0.5472,1.8273,0.5563,0.9483,0.9718,0.0676,0.0261,0.0473,0.7312,8.1479,4.5099,0.7312,0.1084,0.2425
+LI_1,1,bimod,True,1,1,1,1,16,8,4,1,2,1,2,1594440402,0.6006,1.665,0.6135,0.8776,0.9211,0.0119,0.0084,0.0001,0.9164,2.0173,1.0576,0.9164,0.0,0.0
+LI_1,1,bimod,False,1,1,1,1,16,8,4,1,2,1,2,1544634839,0.6199,1.613,0.7304,0.7334,0.9211,0.0109,0.0084,0.0001,0.9073,9.9414,4.8446,0.9073,0.1775,0.2356

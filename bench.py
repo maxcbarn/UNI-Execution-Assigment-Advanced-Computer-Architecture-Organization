@@ -28,10 +28,10 @@ task1_parameters = {
     "bench":           ["LI_1", "VORTEX_2"],
     "-bpred":          ["bimod"],
     "-issue:inorder":  [False, True],          
-    "-fetch:ifqsize":  [2, 4, 8, 16],          
-    "-decode:width":   [2, 4, 8, 16],          
-    "-issue:width":    [2, 4, 8, 16],          
-    "-commit:width":   [2, 4, 8, 16],          
+    "-fetch:ifqsize":  [1],          
+    "-decode:width":   [1],          
+    "-issue:width":    [1],          
+    "-commit:width":   [1],          
     "-ruu:size":       [16],                   
     "-lsq:size":       [8],
     "-res:ialu":       [4],
@@ -64,12 +64,12 @@ task3_parameters = {
     "bench":           ["LI_1", "VORTEX_2"],
     "-bpred":          ["nottaken", "taken", "bimod", "perfect"],
     "-issue:inorder":  [False],
-    "-fetch:ifqsize":  [4, 8, 16, 32],        # ← added
+    "-fetch:ifqsize":  [4, 8, 16, 32],        
     "-decode:width":   [4],
     "-issue:width":    [4],
     "-commit:width":   [4],
-    "-ruu:size":       [8, 16, 32, 64, 128],  # ← added
-    "-lsq:size":       [4, 8, 16, 32],        # ← added
+    "-ruu:size":       [8, 16, 32, 64, 128],  
+    "-lsq:size":       [4, 8, 16, 32],        
     "-res:ialu":       [4],
     "-res:imult":      [1],
     "-res:fpalu":      [2],
@@ -258,9 +258,11 @@ def main():
         p = dict(zip(flags, combo))
         bench = p.pop("bench")
         if is_valid(p):
-            valid_combos.append((p, bench))
+            pass
         total_combos += 1
+        valid_combos.append((p, bench))
     
+
     flags = list(task2_parameters.keys())
     values = list(task2_parameters.values())
  
@@ -289,9 +291,9 @@ def main():
         bench = p.pop("bench")
         if is_valid(p):
             valid_combos.append((p, bench))
-        total_combos += 1
- 
-    valid = len(valid_combos)
+        total_combos += 1 
+    
+    valid = len(valid_combos) 
 
     with open("../results/valid_combos.csv", "w", newline="") as f:
         writer = None
